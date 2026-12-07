@@ -5,7 +5,7 @@ Gdy wgrasz plik, zdjęcie pojawi się samo, bez zmian w kodzie.
 
 ## Jak wgrać
 1. Wygeneruj obraz w Gemini (prompt poniżej).
-2. Zapisz jako JPG albo PNG pod **dokładnie podaną nazwą**, np. `hero.jpg`.
+2. Zapisz jako JPG albo PNG pod **dokładnie podaną nazwą**, np. `kawalerka-38m2-po.jpg`.
 3. Wrzuć do folderu `zdjecia-oryginaly/` (zalecane) albo `public/zdjecia/`.
 4. Przy publikacji skrypt sam zrobi wersje WebP 800 i 1600 px.
 
