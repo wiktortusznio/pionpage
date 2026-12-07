@@ -1,0 +1,40 @@
+---
+import { faq } from '../data/site';
+---
+<section id="faq" class="section bg-graphite" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div class="faq-head">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Pytania,<br /><span class="signal">które słyszymy</span><br />najczęściej</h2>
+    </div>
+    <div class="faq-list">
+      {faq.map((f) => (
+        <details class="qa">
+          <summary><span>{f.q}</span><span class="qa-ico" aria-hidden="true"></span></summary>
+          <div class="qa-a"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-grid { display: grid; gap: var(--s-6); }
+  @media (min-width: 960px) { .faq-grid { grid-template-columns: 1fr 1.4fr; gap: var(--s-8); } .faq-head { position: sticky; top: 110px; align-self: start; } }
+  .faq-list { border-top: 3px solid var(--c-signal); }
+  .qa { border-bottom: 1px solid var(--c-line); }
+  .qa summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+    padding: var(--s-5) 0; font-weight: 700; font-size: clamp(1.1rem, 2.2vw, 1.3rem); line-height: 1.3;
+  }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary:hover { color: var(--c-signal); }
+  .qa-ico { flex: none; width: 36px; height: 36px; position: relative; border: 2px solid var(--c-concrete-500); }
+  .qa-ico::before, .qa-ico::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 3px; margin: -1.5px 0 0 -7px; background: var(--c-signal); transition: transform 0.2s var(--ease); }
+  .qa-ico::after { transform: rotate(90deg); }
+  .qa[open] .qa-ico { background: var(--c-signal); border-color: var(--c-signal); }
+  .qa[open] .qa-ico::before, .qa[open] .qa-ico::after { background: var(--c-graphite); }
+  .qa[open] .qa-ico::after { transform: rotate(0deg); }
+  .qa-a { padding: 0 3.5rem var(--s-5) 0; color: #c9cbcd; font-size: 1.0625rem; }
+</style>

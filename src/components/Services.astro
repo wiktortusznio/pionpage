@@ -1,0 +1,91 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/site';
+import { num } from '../lib/format';
+import { url } from '../lib/url';
+---
+<section id="uslugi" class="section bg-graphite" aria-labelledby="uslugi-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Usługi</p>
+        <h2 id="uslugi-title">Pięć rzeczy.<br /><span class="signal">Robimy je dobrze.</span></h2>
+      </div>
+      <p>Nie bierzemy wszystkiego. Robimy to, na czym się znamy – od pierwszego skucia po odbiór. Ceny poniżej są orientacyjne, dokładną podajemy po oględzinach.</p>
+    </div>
+
+    <ul class="tiles">
+      {services.map((s, i) => (
+        <li class="tile reveal" style={`--d:${i * 60}ms`}>
+          <span class="tile-no display" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="tile-title">{s.title}</h3>
+          <p class="tile-text">{s.text}</p>
+          <div class="tile-price">
+            <span class="tile-from">od</span>
+            <span class="tile-val display">{num(s.from)}</span>
+            <span class="tile-unit">{s.unit}</span>
+          </div>
+          <p class="tile-note">{s.note}</p>
+          <a class="link-arrow tile-link" href={url('/#kalkulator')} data-pick={s.calc}>
+            Policz koszt <Icon name="arrow" />
+          </a>
+        </li>
+      ))}
+      <li class="tile tile--cta on-signal reveal" style="--d:300ms">
+        <h3 class="tile-title">Nie wiesz, od czego zacząć?</h3>
+        <p class="tile-text">Opisz, co chcesz zrobić. Oddzwonimy i powiemy, jak to rozplanować.</p>
+        <a class="btn btn--dark" href={url('/#wycena')}>Bezpłatna wycena <Icon name="arrow" /></a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; background: var(--c-line); border: 3px solid var(--c-line); }
+  .tile {
+    position: relative;
+    display: flex; flex-direction: column; gap: var(--s-3);
+    padding: var(--s-6) var(--s-5) var(--s-6);
+    background: var(--c-concrete-900);
+    background-image: var(--noise);
+    background-blend-mode: overlay;
+    transition-delay: var(--d, 0ms);
+    overflow: hidden;
+  }
+  .tile::before {
+    content: ''; position: absolute; left: 0; top: 0; height: 6px; width: 100%;
+    background: var(--c-signal); transform: scaleX(0.18); transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+  .tile:hover::before, .tile:focus-within::before { transform: scaleX(1); }
+  .tile-no { font-size: 4.5rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--c-concrete-500); position: absolute; right: var(--s-5); top: var(--s-5); }
+  .tile-title { font-size: clamp(1.9rem, 4vw, 2.5rem); max-width: 12ch; padding-right: 3.5rem; }
+  .tile-text { color: var(--c-muted); max-width: 46ch; }
+  .tile-price { display: flex; align-items: baseline; gap: var(--s-2); margin-top: auto; padding-top: var(--s-4); }
+  .tile-from, .tile-unit { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.875rem; }
+  .tile-val { font-size: 3.4rem; line-height: 1; color: var(--c-signal); }
+  .tile-note { font-size: 0.8125rem; color: var(--c-muted); margin: 0; }
+  .tile-link { align-self: flex-start; margin-top: var(--s-3); }
+  .tile-link :global(svg) { width: 18px; height: 18px; }
+
+  .tile--cta { background: var(--c-signal); color: var(--c-graphite); justify-content: center; }
+  .tile--cta::before { display: none; }
+  .tile--cta .tile-title { padding-right: 0; max-width: 14ch; }
+  .tile--cta .tile-text { color: var(--c-ink-soft); font-weight: 500; }
+  .tile--cta .btn { align-self: flex-start; margin-top: var(--s-3); }
+
+  @media (min-width: 720px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 720px) and (max-width: 1099px) { .tile--cta { grid-column: 1 / -1; } }
+  @media (min-width: 1100px) {
+    .tiles { grid-template-columns: repeat(6, 1fr); }
+    .tile { grid-column: span 2; padding: var(--s-7) var(--s-6); }
+    .tile:nth-child(1), .tile:nth-child(2) { grid-column: span 3; }
+    .tile:nth-child(1) .tile-val, .tile:nth-child(2) .tile-val { font-size: 4.5rem; }
+    .tile.tile--cta { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: var(--s-6); padding-block: var(--s-6); }
+    .tile--cta .tile-title { max-width: none; flex: none; }
+    .tile--cta .tile-text { flex: 1; margin: 0; }
+    .tile--cta .btn { margin: 0; flex: none; }
+  }
+</style>

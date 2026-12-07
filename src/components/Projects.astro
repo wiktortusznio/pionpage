@@ -1,0 +1,83 @@
+---
+import BeforeAfter from './BeforeAfter.astro';
+import Icon from './Icon.astro';
+import { projects, categories } from '../data/realizacje';
+import { url } from '../lib/url';
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+---
+<section id="realizacje" class="section bg-graphite" aria-labelledby="real-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Realizacje</p>
+        <h2 id="real-title">Przed i po.<br /><span class="signal">Ten sam kadr.</span></h2>
+      </div>
+      <p>Przesuń suwak na zdjęciu, żeby porównać. Przy trzech realizacjach pokazujemy cały przebieg: zakres, czas, problemy i rozwiązania.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filtruj realizacje" data-filters>
+      <button type="button" class="filter" aria-pressed="true" data-filter="all">Wszystkie <span>{projects.length}</span></button>
+      {categories.map((c) => (
+        <button type="button" class="filter" aria-pressed="false" data-filter={c.id}>
+          {c.label} <span>{projects.filter((p) => p.category === c.id).length}</span>
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+    <ul class="grid" data-projects>
+      {projects.map((p) => (
+        <li class="card" data-cat={p.category}>
+          <BeforeAfter name={p.slug} altBefore={p.altBefore} altAfter={p.altAfter} title={p.title} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
+          <div class="card-body">
+            <p class="card-cat">{catLabel(p.category)} · {p.place}</p>
+            <h3 class="card-title">{p.title}</h3>
+            <p class="card-lead">{p.lead}</p>
+            <dl class="card-meta">
+              <div><dt>Metraż</dt><dd>{p.areaLabel}</dd></div>
+              <div><dt>Czas</dt><dd>{p.duration}</dd></div>
+            </dl>
+            {p.page && (
+              <a class="link-arrow card-link" href={url(`/realizacje/${p.slug}/`)}>
+                Zobacz realizację <Icon name="arrow" /><span class="sr-only">: {p.title}</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="real-note">Realizacje i zdjęcia przykładowe (projekt koncepcyjny).</p>
+  </div>
+</section>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--s-6); }
+  .filter {
+    min-height: 48px; padding: 0.5rem 1rem;
+    background: transparent; border: 2px solid var(--c-concrete-500); cursor: pointer;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.875rem;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .filter span { font-size: 0.75rem; padding: 0.1rem 0.4rem; background: var(--c-concrete-700); color: var(--c-paper); }
+  .filter:hover { border-color: var(--c-paper); }
+  .filter[aria-pressed='true'] { background: var(--c-signal); border-color: var(--c-signal); color: var(--c-graphite); }
+  .filter[aria-pressed='true'] span { background: var(--c-graphite); }
+
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-6); }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); gap: var(--s-6) var(--s-5); } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card { display: flex; flex-direction: column; background: var(--c-concrete-900); border-bottom: 4px solid var(--c-signal); animation: cardIn 0.35s var(--ease); }
+  .card[hidden] { display: none; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
+  .card-body { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); flex: 1; }
+  .card-cat { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-signal); }
+  .card-title { font-size: 1.9rem; }
+  .card-lead { color: var(--c-muted); margin: 0; }
+  .card-meta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin: var(--s-2) 0 0; padding-top: var(--s-3); border-top: 1px solid var(--c-line); }
+  .card-meta dt { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-muted); font-weight: 700; }
+  .card-meta dd { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+  .card-link { align-self: flex-start; margin-top: auto; padding-top: var(--s-3); }
+  .card-link :global(svg) { width: 18px; height: 18px; }
+  .real-note { margin-top: var(--s-5); font-size: 0.875rem; color: var(--c-muted); }
+</style>

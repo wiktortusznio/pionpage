@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base title={`Nie ma takiej strony | ${site.shortName}`} description="Strona nie istnieje. Wróć na stronę główną PION Budownictwo i Remonty.">
+  <section class="section bg-concrete">
+    <div class="wrap">
+      <p class="eyebrow">Błąd 404</p>
+      <h1 style="font-size:clamp(3rem,12vw,8rem)">Tu nic<br /><span class="signal">nie stoi.</span></h1>
+      <p style="margin:2rem 0">Ta strona nie istnieje albo została przeniesiona.</p>
+      <a class="btn" href={url('/')}>Strona główna</a>
+    </div>
+  </section>
+</Base>

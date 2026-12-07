@@ -1,0 +1,25 @@
+---
+// Zaślepka: NIE wymyślamy opinii. Po starcie firmy wstaw tu prawdziwe opinie z Google.
+---
+<section id="opinie" class="section bg-graphite reviews" aria-labelledby="rev-title">
+  <div class="wrap">
+    <div class="rev-box">
+      <p class="eyebrow">Opinie</p>
+      <h2 id="rev-title" class="rev-title">Tu pojawią się<br />opinie z Google</h2>
+      <p class="rev-text">Nie piszemy opinii za klientów. W tym miejscu wyświetlimy prawdziwe recenzje z profilu firmy w Google.</p>
+      <p><span class="todo">[DO UZUPEŁNIENIA] link do profilu Google i opinie</span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reviews { padding-block: clamp(3rem, 6vw, 5rem); }
+  .rev-box {
+    border: 3px dashed var(--c-concrete-500);
+    padding: clamp(2rem, 5vw, 4rem);
+    display: grid; gap: var(--s-4); justify-items: start;
+    background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0 14px, transparent 14px 28px);
+  }
+  .rev-title { font-size: clamp(2.2rem, 6vw, 4rem); color: var(--c-muted); }
+  .rev-text { color: var(--c-muted); max-width: 52ch; }
+</style>

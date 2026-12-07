@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<Base title={`Polityka prywatności | ${site.shortName}`} description={`Polityka prywatności strony ${site.name}: jakie dane zbieramy przez formularz wyceny i jak z nich korzystamy.`}>
+  <section class="section bg-concrete">
+    <div class="wrap legal">
+      <p class="eyebrow">Dokumenty</p>
+      <h1 class="legal-title">Polityka prywatności</h1>
+      <p class="legal-demo"><span class="todo">[DO UZUPEŁNIENIA] Wzór dla marki fikcyjnej. Przed użyciem w prawdziwej firmie treść musi sprawdzić prawnik lub specjalista RODO.</span></p>
+
+      <h2>1. Kto jest administratorem danych</h2>
+      <p>{site.name}, {site.address.street}, {site.address.postalCode} {site.address.city}, NIP {site.nip}. Kontakt: <a href={`mailto:${site.email}`}>{site.email}</a>, tel. {site.phone}.</p>
+
+      <h2>2. Jakie dane zbieramy i po co</h2>
+      <p>Przez formularz wyceny: imię, telefon, e-mail (opcjonalnie), miejscowość, opis prac, metraż, termin i zdjęcia, jeśli je dołączysz. Używamy ich wyłącznie do przygotowania wyceny i kontaktu w tej sprawie (art. 6 ust. 1 lit. a i b RODO).</p>
+
+      <h2>3. Jak długo przechowujemy dane</h2>
+      <p>Do czasu zakończenia rozmów o wycenie, a jeśli podpiszemy umowę – przez czas jej trwania i okres wymagany przepisami (np. podatkowymi).</p>
+
+      <h2>4. Komu przekazujemy dane</h2>
+      <p>Wyłącznie dostawcom usług technicznych (np. obsługa formularza, poczta e-mail), którzy przetwarzają je w naszym imieniu. Nie sprzedajemy danych.</p>
+
+      <h2>5. Twoje prawa</h2>
+      <p>Masz prawo dostępu do danych, ich poprawienia, usunięcia, ograniczenia przetwarzania, przeniesienia oraz cofnięcia zgody w dowolnym momencie. Możesz też złożyć skargę do Prezesa UODO.</p>
+
+      <h2>6. Pliki cookies</h2>
+      <p>Strona nie używa cookies analitycznych ani reklamowych. Czcionki są hostowane lokalnie.</p>
+
+      <p class="legal-back"><a class="link-arrow" href={url('/')}>Wróć na stronę główną</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { max-width: 820px; }
+  .legal-title { font-size: clamp(3rem, 9vw, 5.5rem); margin-bottom: var(--s-5); }
+  .legal-demo { margin-bottom: var(--s-6); }
+  .legal h2 { font-size: 1.8rem; margin: var(--s-6) 0 var(--s-3); }
+  .legal p { color: #d7d8d6; }
+  .legal a { color: var(--c-signal); }
+  .legal-back { margin-top: var(--s-7); }
+  .legal-back a { color: var(--c-paper); }
+</style>

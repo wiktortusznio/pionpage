@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import { site, services } from '../data/site';
+import { url } from '../lib/url';
+const year = new Date().getFullYear();
+---
+<footer class="footer bg-graphite">
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <Logo />
+      <p class="footer-tag display">{site.tagline}</p>
+      <p class="footer-muted">Remonty, łazienki, domy i elewacje. {site.city} i okolice do {site.radiusKm} km.</p>
+    </div>
+
+    <div>
+      <h2 class="footer-h">Kontakt</h2>
+      <ul class="footer-list">
+        <li><a href={`tel:${site.phoneHref}`}>tel. {site.phone}</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li>{site.address.street}<br />{site.address.postalCode} {site.address.city}</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-h">Biuro</h2>
+      <ul class="footer-list">
+        {site.hours.map((h) => <li>{h.label}: {h.opens}–{h.closes}</li>)}
+        <li>NIP {site.nip}</li>
+        <li>REGON {site.regon}</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-h">Usługi</h2>
+      <ul class="footer-list">
+        {services.map((s) => <li><a href={url('/#uslugi')}>{s.title}</a></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap footer-bottom">
+    <p>© {year} {site.name} · Dane kontaktowe, liczby i ceny są przykładowe.</p>
+    <p><a href={url('/polityka-prywatnosci/')}>Polityka prywatności</a></p>
+    <p class="footer-demo">
+      Projekt koncepcyjny – marka fikcyjna. Projekt i wykonanie:{' '}
+      {site.author.startsWith('[')
+        ? <span class="todo">{site.author}</span>
+        : site.authorUrl ? <a href={site.authorUrl}>{site.author}</a> : <span>{site.author}</span>}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--c-line); }
+  .footer-grid {
+    display: grid; gap: var(--s-6);
+    padding-block: var(--s-8) var(--s-7);
+  }
+  @media (min-width: 720px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1080px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+  .footer-tag { font-size: clamp(2.2rem, 4vw, 3rem); color: var(--c-signal); margin: var(--s-5) 0 var(--s-3); }
+  .footer-muted { color: var(--c-muted); max-width: 34ch; }
+  .footer-h {
+    font-family: var(--f-body); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.16em;
+    color: var(--c-muted); margin-bottom: var(--s-4); line-height: 1.2;
+  }
+  .footer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+  .footer-list a { text-decoration: none; }
+  .footer-list a:hover { color: var(--c-signal); text-decoration: underline; }
+  .footer-bottom {
+    display: grid; gap: var(--s-2);
+    padding-block: var(--s-5) var(--s-7);
+    border-top: 1px solid var(--c-line);
+    font-size: 0.9375rem; color: var(--c-muted);
+  }
+  .footer-bottom p { margin: 0; }
+  .footer-bottom a { color: var(--c-paper); }
+  .footer-demo { color: var(--c-paper); font-weight: 600; }
+</style>

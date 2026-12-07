@@ -1,0 +1,54 @@
+---
+import { steps } from '../data/site';
+---
+<section id="jak-pracujemy" class="section bg-concrete" aria-labelledby="proc-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Jak pracujemy</p>
+        <h2 id="proc-title">Od telefonu<br /><span class="signal">do odbioru.</span></h2>
+      </div>
+      <p>Pięć kroków. Na każdym wiesz, co się dzieje i co będzie dalej.</p>
+    </div>
+
+    <ol class="axis">
+      {steps.map((s, i) => (
+        <li class="step reveal" style={`--d:${i * 90}ms`}>
+          <span class="step-no display">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="step-title">{s.title}</h3>
+          <p class="step-text">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .axis { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; position: relative; }
+  .step { position: relative; padding: 0 0 var(--s-6) 5.5rem; min-height: 4.5rem; transition-delay: var(--d, 0ms); }
+  .step::before { /* oś pionowa na telefonie */
+    content: ''; position: absolute; left: 2rem; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--c-concrete-500);
+  }
+  .step:last-child::before { display: none; }
+  .step-no {
+    position: absolute; left: 0; top: 0; z-index: 1;
+    width: 4rem; height: 4rem; display: grid; place-items: center;
+    background: var(--c-signal); color: var(--c-graphite); font-size: 2rem; line-height: 1;
+    box-shadow: 5px 5px 0 var(--c-graphite);
+  }
+  .step-title { font-size: 1.75rem; margin: 0.2rem 0 var(--s-2); }
+  .step-text { color: var(--c-muted); max-width: 40ch; }
+
+  @media (min-width: 960px) {
+    .axis { grid-template-columns: repeat(5, 1fr); gap: var(--s-5); }
+    .axis::before { /* oś pozioma */
+      content: ''; position: absolute; left: 0; right: 0; top: 2rem; height: 4px; margin-top: -2px;
+      background: repeating-linear-gradient(90deg, var(--c-concrete-500) 0 14px, transparent 14px 22px);
+    }
+    .step { padding: 5.5rem 0 0; }
+    .step::before {
+      left: 2rem; top: 4rem; bottom: auto; height: 1.5rem; width: 2px; background: var(--c-signal);
+    }
+    .step:last-child::before { display: block; }
+  }
+</style>

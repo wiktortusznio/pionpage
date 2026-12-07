@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import Photo from '../../components/Photo.astro';
+import Icon from '../../components/Icon.astro';
+import Dimension from '../../components/Dimension.astro';
+import { projectsWithPage, categories, type Project } from '../../data/realizacje';
+import { site } from '../../data/site';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projectsWithPage.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const cat = categories.find((c) => c.id === p.category)?.label;
+const others = projectsWithPage.filter((o) => o.slug !== p.slug);
+---
+<Base title={p.seoTitle!} description={p.seoDescription!}>
+  <section class="pj-hero bg-concrete">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Okruszki">
+        <a href={url('/')}>Strona główna</a> <span aria-hidden="true">/</span>
+        <a href={url('/#realizacje')}>Realizacje</a> <span aria-hidden="true">/</span>
+        <span aria-current="page">{p.title}</span>
+      </nav>
+      <p class="eyebrow">{cat} · {p.place}</p>
+      <h1 class="pj-title">{p.title}</h1>
+      <p class="pj-lead">{p.lead}</p>
+      <dl class="pj-meta on-signal">
+        <div><dt>Metraż</dt><dd class="display">{p.areaLabel}</dd></div>
+        <div><dt>Czas realizacji</dt><dd class="display">{p.duration}</dd></div>
+        <div><dt>Miejsce</dt><dd class="display">{p.place.split(',')[0]}</dd></div>
+      </dl>
+    </div>
+    <div class="hazard" aria-hidden="true"></div>
+  </section>
+
+  <section class="section bg-graphite">
+    <div class="wrap pj-grid">
+      <div class="pj-ba">
+        <Dimension label="Przed / po – ten sam kadr" />
+        <div class="marks pj-ba-frame">
+          <BeforeAfter name={p.slug} altBefore={p.altBefore} altAfter={p.altAfter} title={p.title} eager sizes="(min-width: 1000px) 60vw, 100vw" />
+        </div>
+      </div>
+      <div class="pj-scope">
+        <h2 class="pj-h2">Zakres prac</h2>
+        <ul class="scope">
+          {p.scope!.map((s) => <li><Icon name="check" /> <span>{s}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-light on-light">
+    <div class="wrap cs">
+      <div class="cs-item">
+        <p class="eyebrow">Wyzwanie</p>
+        <p class="cs-text">{p.challenge}</p>
+      </div>
+      <div class="cs-item cs-item--solution">
+        <p class="eyebrow">Rozwiązanie</p>
+        <p class="cs-text">{p.solution}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-graphite" aria-labelledby="gal-title">
+    <div class="wrap">
+      <h2 id="gal-title" class="pj-h2">Galeria</h2>
+      <ul class="gallery">
+        {p.gallery!.map((g, i) => (
+          <li><Photo name={`${p.slug}-galeria-${i + 1}`} alt={g} label={`Galeria ${i + 1}`} ratio={[4, 3]} sizes="(min-width: 900px) 33vw, 100vw" /></li>
+        ))}
+      </ul>
+      <p class="pj-note">Realizacja i zdjęcia przykładowe (projekt koncepcyjny – marka fikcyjna).</p>
+    </div>
+  </section>
+
+  <section class="pj-cta on-signal">
+    <div class="wrap pj-cta-in">
+      <h2 class="pj-cta-title">Masz podobny projekt?</h2>
+      <p>Bezpłatne oględziny i wycena na piśmie. Odpowiadamy w 24 h.</p>
+      <div class="pj-cta-btns">
+        <a class="btn btn--dark" href={url('/#wycena')}>Bezpłatna wycena <Icon name="arrow" /></a>
+        <a class="pj-cta-phone" href={`tel:${site.phoneHref}`}><Icon name="phone" /> {site.phone}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-concrete" aria-labelledby="more-title">
+    <div class="wrap">
+      <h2 id="more-title" class="pj-h2">Inne realizacje</h2>
+      <ul class="more">
+        {others.map((o) => (
+          <li><a href={url(`/realizacje/${o.slug}/`)}><span class="display">{o.title}</span><span>{o.duration} · {o.place}</span><Icon name="arrow" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pj-hero { padding-top: var(--s-6); }
+  .pj-hero .wrap { padding-bottom: var(--s-7); }
+  .crumbs { font-size: 0.875rem; color: var(--c-muted); margin-bottom: var(--s-6); display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .crumbs a { color: var(--c-paper); }
+  .crumbs a:hover { color: var(--c-signal); }
+  .pj-title { font-size: clamp(3rem, 10vw, 7rem); max-width: 14ch; }
+  .pj-lead { font-size: 1.25rem; max-width: 50ch; margin: var(--s-5) 0 var(--s-6); color: #d7d8d6; font-weight: 500; }
+  .pj-meta { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--c-signal); color: var(--c-graphite); margin: 0; box-shadow: var(--shadow-block); max-width: 900px; }
+  .pj-meta div { padding: var(--s-4); border-left: 3px solid var(--c-graphite); }
+  .pj-meta div:first-child { border-left: 0; }
+  .pj-meta dt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; }
+  .pj-meta dd { margin: var(--s-1) 0 0; font-size: clamp(1.2rem, 4vw, 2.4rem); line-height: 1.05; }
+
+  .pj-grid { display: grid; gap: var(--s-7); }
+  @media (min-width: 1000px) { .pj-grid { grid-template-columns: 1.5fr 1fr; align-items: start; } }
+  .pj-ba { display: grid; gap: var(--s-5); }
+  .pj-h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: var(--s-5); }
+  .scope { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--c-signal); }
+  .scope li { display: flex; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); font-weight: 500; }
+  .scope :global(svg) { width: 22px; height: 22px; flex: none; color: var(--c-signal); margin-top: 2px; }
+
+  .cs { display: grid; gap: var(--s-6); }
+  @media (min-width: 900px) { .cs { grid-template-columns: 1fr 1fr; gap: var(--s-8); } }
+  .cs-item { border-top: 4px solid var(--c-graphite); padding-top: var(--s-5); }
+  .cs-item--solution { border-top-color: var(--c-signal-dark); }
+  .cs-text { font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.5; font-weight: 500; }
+
+  .gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  @media (min-width: 900px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+  .pj-note { margin-top: var(--s-5); font-size: 0.875rem; color: var(--c-muted); }
+
+  .pj-cta { background: var(--c-signal); color: var(--c-graphite); padding-block: var(--s-8); }
+  .pj-cta-in { display: grid; gap: var(--s-4); }
+  .pj-cta-title { font-size: clamp(2.6rem, 8vw, 5rem); }
+  .pj-cta p { font-size: 1.2rem; font-weight: 600; }
+  .pj-cta-btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); }
+  .pj-cta-phone { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--f-display); font-size: 2rem; text-decoration: none; }
+  .pj-cta-phone :global(svg) { width: 26px; height: 26px; }
+  .pj-cta-phone:hover { text-decoration: underline; }
+
+  .more { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  @media (min-width: 800px) { .more { grid-template-columns: 1fr 1fr; } }
+  .more a {
+    display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-4); align-items: center;
+    padding: var(--s-5); background: var(--c-graphite); text-decoration: none; border-left: 6px solid var(--c-signal);
+  }
+  .more .display { font-size: 1.7rem; line-height: 1.05; }
+  .more span:not(.display) { grid-column: 1; color: var(--c-muted); }
+  .more :global(svg) { grid-row: 1 / span 2; grid-column: 2; width: 28px; height: 28px; color: var(--c-signal); transition: transform 0.2s var(--ease); }
+  .more a:hover :global(svg) { transform: translateX(6px); }
+</style>

@@ -1,0 +1,30 @@
+---
+// Poziomica – motyw ozdobny. Pęcherzyk dojeżdża do środka, gdy sekcja pojawi się na ekranie.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<div class:list={['level', cls]} data-level aria-hidden="true">
+  <svg viewBox="0 0 400 56" preserveAspectRatio="none">
+    <rect x="1.5" y="1.5" width="397" height="53" fill="var(--c-signal)" stroke="var(--c-graphite)" stroke-width="3" />
+    <g fill="none" stroke="var(--c-graphite)" stroke-width="2">
+      <path d="M24 12v8M44 12v5M64 12v5M84 12v8M104 12v5M124 12v5M296 12v5M316 12v5M336 12v8M356 12v5M376 12v8" />
+    </g>
+    <rect x="150" y="13" width="100" height="30" fill="#d8f0b8" stroke="var(--c-graphite)" stroke-width="3" />
+    <path d="M183 13v30M217 13v30" stroke="var(--c-graphite)" stroke-width="2" />
+  </svg>
+  <span class="level-bubble"></span>
+</div>
+
+<style>
+  .level { position: relative; width: min(100%, 400px); aspect-ratio: 400 / 56; }
+  .level svg { width: 100%; height: 100%; }
+  .level-bubble {
+    position: absolute; top: 34%; left: 50%; width: 6.5%; height: 32%;
+    margin-left: -3.25%;
+    background: rgba(255, 255, 255, 0.85); border: 2px solid rgba(20,22,25,0.5); border-radius: 50%;
+    transform: translateX(-130%);
+    transition: transform 1.4s cubic-bezier(0.25, 1.4, 0.4, 1) 0.2s;
+  }
+  .level.in .level-bubble { transform: translateX(0); }
+  @media (prefers-reduced-motion: reduce) { .level-bubble { transform: none; } }
+</style>

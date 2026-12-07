@@ -1,0 +1,36 @@
+---
+// Linia wymiarowa jak na rysunku technicznym: |←— etykieta —→|
+interface Props { label: string; class?: string; vertical?: boolean }
+const { label, class: cls = '', vertical = false } = Astro.props;
+---
+<div class:list={['dim', cls, { 'dim--v': vertical }]} aria-hidden="true">
+  <span class="dim-line"></span>
+  <span class="dim-label">{label}</span>
+  <span class="dim-line"></span>
+</div>
+
+<style>
+  .dim {
+    --dc: var(--c-signal);
+    display: flex; align-items: center; gap: 0.6rem; width: 100%;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--dc); line-height: 1;
+  }
+  .dim-line { flex: 1; height: 2px; background: var(--dc); position: relative; }
+  .dim-line:first-child { border-left: 2px solid var(--dc); }
+  .dim-line:first-child::before, .dim-line:last-child::after {
+    content: ''; position: absolute; top: -6px; width: 2px; height: 14px; background: var(--dc);
+  }
+  .dim-line:first-child::before { left: 0; }
+  .dim-line:last-child::after { right: 0; }
+  .dim-line:first-child::after, .dim-line:last-child::before {
+    content: ''; position: absolute; top: -4px; border: 5px solid transparent;
+  }
+  .dim-line:first-child::after { left: 2px; border-right-color: var(--dc); border-left-width: 0; }
+  .dim-line:last-child::before { right: 2px; border-left-color: var(--dc); border-right-width: 0; }
+  .dim-label { white-space: nowrap; }
+  .dim--v { flex-direction: column; width: auto; height: 100%; }
+  .dim--v .dim-line { width: 2px; height: auto; }
+  .dim--v .dim-label { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .dim--v .dim-line::before, .dim--v .dim-line::after { display: none; }
+</style>

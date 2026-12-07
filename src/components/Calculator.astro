@@ -1,0 +1,140 @@
+---
+import Icon from './Icon.astro';
+import { calculator } from '../data/site';
+import { pln, num } from '../lib/format';
+
+const t0 = calculator.types[0];
+const s0 = calculator.standards[1];
+const r0 = t0.rates[s0.id as keyof typeof t0.rates];
+const round = (n: number) => Math.round(n / 100) * 100;
+const lo0 = round(r0[0] * t0.def);
+const hi0 = round(r0[1] * t0.def);
+---
+<section id="kalkulator" class="section bg-concrete" aria-labelledby="calc-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Kalkulator</p>
+        <h2 id="calc-title">Ile to<br /><span class="signal">mniej więcej</span> kosztuje?</h2>
+      </div>
+      <p>Trzy kliknięcia i masz widełki. To nie jest oferta – to punkt wyjścia do rozmowy. Dokładną cenę podajemy po bezpłatnych oględzinach.</p>
+    </div>
+
+    <form class="calc" data-calc={JSON.stringify(calculator)} onsubmit="return false" aria-describedby="calc-note">
+      <div class="calc-inputs">
+        <fieldset class="calc-field">
+          <legend class="calc-legend"><span>1</span> Rodzaj prac</legend>
+          <div class="chips chips--types">
+            {calculator.types.map((t, i) => (
+              <label class="chip">
+                <input type="radio" name="typ" value={t.id} checked={i === 0} />
+                <span>{t.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="calc-field">
+          <label class="calc-legend" for="calc-area"><span>2</span> Metraż <small data-calc-unit>({t0.area})</small></label>
+          <div class="area">
+            <input id="calc-area-range" class="area-range" type="range" min={t0.min} max={t0.max} value={t0.def} step="1" aria-label="Metraż – suwak" />
+            <div class="area-box">
+              <input id="calc-area" class="area-num" type="number" inputmode="numeric" min={t0.min} max={t0.max} value={t0.def} step="1" />
+              <span>m²</span>
+            </div>
+          </div>
+          <div class="area-scale" aria-hidden="true"><span data-calc-min>{t0.min}</span><span data-calc-max>{t0.max}</span></div>
+        </div>
+
+        <fieldset class="calc-field">
+          <legend class="calc-legend"><span>3</span> Standard wykończenia</legend>
+          <div class="chips chips--std">
+            {calculator.standards.map((s) => (
+              <label class="chip">
+                <input type="radio" name="standard" value={s.id} checked={s.id === s0.id} />
+                <span>{s.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="calc-result on-signal">
+        <div class="hazard--thin" aria-hidden="true"></div>
+        <div class="calc-result-in">
+          <p class="calc-result-label">Orientacyjny koszt</p>
+          <p class="calc-range display" aria-live="polite" aria-atomic="true">
+            <span data-calc-lo>{pln(lo0)}</span>
+            <span class="calc-dash">–</span>
+            <span data-calc-hi>{pln(hi0)}</span>
+          </p>
+          <p class="calc-per" data-calc-per>{num(r0[0])}–{num(r0[1])} zł/m² · {t0.label.toLowerCase()} · {t0.def} m² · standard {s0.label.toLowerCase()}</p>
+          <p class="calc-note" id="calc-note"><strong>Wartości orientacyjne.</strong> {calculator.note}</p>
+          <button type="button" class="btn btn--dark btn--block" data-calc-send>
+            Poproś o dokładną wycenę <Icon name="arrow" />
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .calc { display: grid; gap: var(--s-6); }
+  @media (min-width: 1000px) { .calc { grid-template-columns: 1.3fr 1fr; align-items: start; gap: var(--s-7); } }
+  .calc-inputs { display: grid; gap: var(--s-6); }
+  .calc-field { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .calc-legend {
+    display: flex; align-items: center; gap: var(--s-3); padding: 0; margin-bottom: var(--s-4);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.9375rem;
+  }
+  .calc-legend > span {
+    width: 2rem; height: 2rem; display: grid; place-items: center;
+    background: var(--c-signal); color: var(--c-graphite); font-family: var(--f-display); font-size: 1.1rem; letter-spacing: 0;
+  }
+  .calc-legend small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--c-muted); font-size: 0.9375rem; }
+
+  .chips { display: grid; gap: 8px; }
+  .chips--types { grid-template-columns: repeat(2, 1fr); }
+  .chips--std { grid-template-columns: repeat(3, 1fr); }
+  @media (min-width: 640px) { .chips--types { grid-template-columns: repeat(3, 1fr); } }
+  .chip { position: relative; cursor: pointer; display: flex; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span {
+    flex: 1; display: flex; align-items: center; min-height: 56px;
+    padding: 0.7rem 0.9rem; line-height: 1.2;
+    border: 2px solid var(--c-concrete-500); background: rgba(20,22,25,0.55);
+    font-weight: 600; font-size: 0.9375rem;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .chips--std .chip span { justify-content: center; text-align: center; }
+  .chip:hover span { border-color: var(--c-paper); }
+  .chip input:checked + span { background: var(--c-signal); border-color: var(--c-signal); color: var(--c-graphite); font-weight: 700; }
+  .chip input:focus-visible + span { outline: 3px solid var(--c-paper); outline-offset: 2px; }
+
+  .area { display: flex; align-items: center; gap: var(--s-4); }
+  .area-range { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: pointer; }
+  .area-range::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--c-signal) var(--fill, 30%), var(--c-concrete-500) var(--fill, 30%)); }
+  .area-range::-moz-range-track { height: 6px; background: var(--c-concrete-500); }
+  .area-range::-moz-range-progress { height: 6px; background: var(--c-signal); }
+  .area-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; background: var(--c-signal); border: 3px solid var(--c-graphite); box-shadow: 0 0 0 2px var(--c-signal); }
+  .area-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 0; background: var(--c-signal); border: 3px solid var(--c-graphite); }
+  .area-box { display: flex; align-items: center; gap: var(--s-2); border: 2px solid var(--c-concrete-500); background: var(--c-graphite); padding-right: var(--s-3); }
+  .area-box:focus-within { border-color: var(--c-signal); }
+  .area-num { width: 4.6rem; border: 0; background: transparent; padding: 0.6rem 0.2rem 0.6rem 0.7rem; font-family: var(--f-display); font-size: 1.8rem; line-height: 1; -moz-appearance: textfield; }
+  .area-num::-webkit-inner-spin-button { opacity: 1; }
+  .area-num:focus { outline: none; }
+  .area-box span { font-weight: 700; }
+  .area-scale { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--c-muted); margin-top: -4px; max-width: calc(100% - 8.5rem); }
+  .area-scale span::after { content: ' m²'; }
+
+  .calc-result { background: var(--c-signal); color: var(--c-graphite); box-shadow: var(--shadow-block); position: sticky; top: 96px; }
+  .calc-result-in { padding: var(--s-6) var(--s-5); display: grid; gap: var(--s-3); }
+  @media (min-width: 640px) { .calc-result-in { padding: var(--s-7) var(--s-6); } }
+  .calc-result-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.875rem; margin: 0; }
+  .calc-range { font-size: clamp(2.3rem, 8vw, 3.6rem); line-height: 1; margin: 0; display: flex; flex-wrap: wrap; column-gap: 0.25em; font-variant-numeric: tabular-nums; }
+  .calc-dash { opacity: 0.6; }
+  .calc-per { font-weight: 600; margin: 0; }
+  .calc-note { font-size: 0.9375rem; line-height: 1.45; border-top: 2px solid var(--c-graphite); padding-top: var(--s-3); margin: var(--s-2) 0 var(--s-3); }
+  .calc-result .btn--dark:hover { box-shadow: 5px 5px 0 var(--c-paper) !important; }
+</style>

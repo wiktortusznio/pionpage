@@ -1,0 +1,192 @@
+---
+import Icon from './Icon.astro';
+import Dimension from './Dimension.astro';
+import { site, formWorkTypes } from '../data/site';
+import { url } from '../lib/url';
+const demo = !site.web3formsKey;
+const terms = ['Jak najszybciej', 'W ciągu 1–3 miesięcy', 'Za 3–6 miesięcy', 'Później / elastycznie'];
+---
+<section id="kontakt" class="section bg-concrete" aria-labelledby="form-title">
+  <span id="wycena" class="anchor" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Bezpłatna wycena</p>
+      <h2 id="form-title">Napisz, co chcesz zrobić.<br /><span class="signal">Oddzwonimy w 24 h.</span></h2>
+    </div>
+
+    <div class="contact-grid">
+      <form
+        class="form"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        enctype="multipart/form-data"
+        data-quote-form
+        data-demo={demo ? 'true' : 'false'}
+        data-phone={site.phone}
+        novalidate
+      >
+        <input type="hidden" name="access_key" value={site.web3formsKey} />
+        <input type="hidden" name="subject" value={`Zapytanie o wycenę – ${site.shortName}`} />
+        <input type="hidden" name="from_name" value={site.name} />
+        <input type="hidden" name="wynik_kalkulatora" value="" data-calc-field />
+        <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="calc-info" hidden data-calc-info>
+          <strong>Z kalkulatora:</strong> <span data-calc-info-text></span>
+        </div>
+
+        <div class="row row--2">
+          <div class="field">
+            <label for="f-name">Imię <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-name" name="imie" type="text" autocomplete="given-name" required />
+            <p class="err" id="f-name-err" hidden>Podaj imię.</p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Telefon <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-phone" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +()\-]{9,}" />
+            <p class="err" id="f-phone-err" hidden>Podaj numer telefonu (min. 9 cyfr).</p>
+          </div>
+        </div>
+
+        <div class="row row--2">
+          <div class="field">
+            <label for="f-email">E-mail <span class="opt">(opcjonalnie)</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" />
+            <p class="err" id="f-email-err" hidden>Sprawdź adres e-mail.</p>
+          </div>
+          <div class="field">
+            <label for="f-type">Rodzaj prac</label>
+            <select id="f-type" name="rodzaj_prac" data-form-type>
+              {formWorkTypes.map((t) => <option value={t.id}>{t.label}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div class="row row--3">
+          <div class="field">
+            <label for="f-city">Miejscowość</label>
+            <input id="f-city" name="miejscowosc" type="text" autocomplete="address-level2" />
+          </div>
+          <div class="field">
+            <label for="f-area">Metraż (m²)</label>
+            <input id="f-area" name="metraz" type="number" inputmode="numeric" min="1" max="2000" data-form-area />
+          </div>
+          <div class="field">
+            <label for="f-term">Preferowany termin</label>
+            <select id="f-term" name="termin">
+              {terms.map((t) => <option>{t}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-desc">Opis prac</label>
+          <textarea id="f-desc" name="opis" rows="5" placeholder="Np. łazienka w bloku, wymiana wanny na prysznic, płytki już wybrane."></textarea>
+        </div>
+
+        <div class="field">
+          <span class="label-like" id="f-files-label">Zdjęcia <span class="opt">(opcjonalnie, do 5 plików)</span></span>
+          <label class="file" for="f-files">
+            <Icon name="upload" />
+            <span><strong>Dodaj zdjęcia</strong> pomieszczenia lub elewacji – szybciej wycenimy.</span>
+          </label>
+          <input id="f-files" class="sr-only file-input" name="zdjecia" type="file" accept="image/*" multiple aria-labelledby="f-files-label" data-files />
+          <ul class="file-list" data-file-list></ul>
+        </div>
+
+        <div class="field field--check">
+          <input id="f-rodo" name="zgoda_rodo" type="checkbox" required value="tak" />
+          <label for="f-rodo">
+            Zgadzam się na przetwarzanie moich danych w celu przygotowania wyceny i kontaktu. Szczegóły w <a href={url('/polityka-prywatnosci/')}>polityce prywatności</a>. <span class="req" aria-hidden="true">*</span>
+          </label>
+          <p class="err" id="f-rodo-err" hidden>Zaznacz zgodę, żebyśmy mogli oddzwonić.</p>
+        </div>
+
+        <button class="btn btn--block form-submit" type="submit"><Icon name="arrow" /> Wyślij zapytanie o wycenę</button>
+        {demo && <p class="form-demo">Tryb demo: formularz niczego nie wysyła.</p>}
+        <div class="form-status" role="status" aria-live="polite" data-form-status hidden></div>
+      </form>
+
+      <aside class="contact-side" aria-label="Kontakt telefoniczny">
+        <p class="side-label">Szybciej przez telefon</p>
+        <a class="side-phone display" href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        <Dimension label="Godziny biura" />
+        <dl class="side-hours">
+          {site.hours.map((h) => (
+            <div><dt>{h.label}</dt><dd>{h.opens}–{h.closes}</dd></div>
+          ))}
+        </dl>
+        <p class="side-note">{site.hoursNote}</p>
+        <ul class="side-list">
+          <li><Icon name="mail" /> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="pin" /> <span>{site.address.street}, {site.address.postalCode} {site.address.city}</span></li>
+          <li><Icon name="clock" /> <span>Oględziny i wycena: bezpłatnie</span></li>
+        </ul>
+        <div class="hazard--thin" aria-hidden="true"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .anchor { position: absolute; top: calc(var(--section) - 90px); }
+  .contact-grid { display: grid; gap: var(--s-7); }
+  @media (min-width: 1000px) { .contact-grid { grid-template-columns: 1.6fr 1fr; align-items: start; } }
+
+  .form { display: grid; gap: var(--s-5); background: var(--c-graphite); padding: clamp(1.25rem, 4vw, 2.75rem); border-top: 6px solid var(--c-signal); }
+  .row { display: grid; gap: var(--s-5); }
+  @media (min-width: 640px) { .row--2 { grid-template-columns: 1fr 1fr; } .row--3 { grid-template-columns: 1.3fr 0.8fr 1.3fr; } }
+  .field { display: grid; gap: var(--s-2); min-width: 0; }
+  .field label, .label-like { font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.02em; }
+  .req { color: var(--c-signal); }
+  .opt { font-weight: 500; color: var(--c-muted); }
+  .field input:not([type='checkbox']):not([type='file']), .field select, .field textarea {
+    width: 100%; min-height: 52px; padding: 0.7rem 0.9rem;
+    background: var(--c-concrete-800); border: 2px solid var(--c-concrete-500); border-radius: 0;
+    font-size: 1.0625rem; color: var(--c-paper);
+  }
+  .field textarea { resize: vertical; min-height: 130px; }
+  .field select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--c-signal) 50%), linear-gradient(135deg, var(--c-signal) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2.5rem; }
+  .field input::placeholder, .field textarea::placeholder { color: #8d9197; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--c-signal); box-shadow: 0 0 0 3px rgba(255,199,0,0.35); }
+  .field [aria-invalid='true'] { border-color: var(--c-error) !important; }
+  .err { color: var(--c-error); font-size: 0.875rem; font-weight: 600; margin: 0; }
+
+  .file {
+    display: flex; align-items: center; gap: var(--s-4); cursor: pointer;
+    padding: var(--s-4); border: 2px dashed var(--c-concrete-500); background: var(--c-concrete-900);
+    font-weight: 500 !important; letter-spacing: 0 !important;
+  }
+  .file :global(svg) { width: 28px; height: 28px; flex: none; color: var(--c-signal); }
+  .file:hover, .file-input:focus-visible + .file-list, .field:has(.file-input:focus-visible) .file { border-color: var(--c-signal); }
+  .field:has(.file-input:focus-visible) .file { outline: 3px solid var(--c-signal); outline-offset: 2px; }
+  .file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.875rem; }
+  .file-list li { background: var(--c-concrete-700); padding: 0.2rem 0.6rem; }
+
+  .field--check { grid-template-columns: auto 1fr; align-items: start; column-gap: var(--s-3); }
+  .field--check input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--c-signal); }
+  .field--check label { font-weight: 500; font-size: 0.9375rem; letter-spacing: 0; line-height: 1.45; }
+  .field--check .err { grid-column: 2; }
+  .field--check a { color: var(--c-signal); }
+
+  .calc-info { background: var(--c-signal); color: var(--c-graphite); padding: var(--s-3) var(--s-4); font-weight: 500; }
+  .form-submit { min-height: 64px; font-size: 1.125rem; }
+  .form-demo { margin: calc(var(--s-2) * -1) 0 0; font-size: 0.875rem; color: var(--c-muted); text-align: center; }
+  .form-status { padding: var(--s-5); border-left: 6px solid var(--c-signal); background: var(--c-concrete-800); font-weight: 500; }
+  .form-status strong { display: block; font-family: var(--f-display); font-weight: 400; font-size: 1.6rem; text-transform: uppercase; margin-bottom: var(--s-2); }
+  .form-status a { color: var(--c-signal); font-weight: 700; }
+
+  .contact-side { display: grid; gap: var(--s-4); align-content: start; }
+  @media (min-width: 1000px) { .contact-side { position: sticky; top: 100px; } }
+  .side-label { margin: 0; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.875rem; color: var(--c-muted); }
+  .side-phone { font-size: clamp(3rem, 11vw, 4.6rem); line-height: 1; color: var(--c-signal); text-decoration: none; letter-spacing: 0.02em; white-space: nowrap; }
+  .side-phone:hover { color: var(--c-paper); }
+  .side-hours { margin: 0; display: grid; gap: var(--s-2); }
+  .side-hours div { display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 1px solid var(--c-line); }
+  .side-hours dt { color: var(--c-muted); }
+  .side-hours dd { margin: 0; font-weight: 700; font-size: 1.125rem; }
+  .side-note { color: var(--c-muted); font-size: 0.9375rem; margin: 0; }
+  .side-list { list-style: none; margin: var(--s-3) 0; padding: 0; display: grid; gap: var(--s-3); }
+  .side-list li { display: flex; align-items: center; gap: var(--s-3); }
+  .side-list :global(svg) { width: 22px; height: 22px; color: var(--c-signal); flex: none; }
+</style>
