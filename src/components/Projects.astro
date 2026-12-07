@@ -1,5 +1,6 @@
 ---
 import BeforeAfter from './BeforeAfter.astro';
+import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import { projects, categories } from '../data/realizacje';
 import { url } from '../lib/url';
@@ -12,7 +13,7 @@ const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? i
         <p class="eyebrow">Realizacje</p>
         <h2 id="real-title">Przed i po.<br /><span class="signal">Ten sam kadr.</span></h2>
       </div>
-      <p>Przesuń suwak na zdjęciu, żeby porównać. Przy trzech realizacjach pokazujemy cały przebieg: zakres, czas, problemy i rozwiązania.</p>
+      <p>Przesuń suwak na zdjęciu, żeby porównać przed i po. Przy trzech realizacjach pokazujemy cały przebieg: zakres, czas, rzut, problemy i rozwiązania.</p>
     </div>
 
     <div class="filters" role="group" aria-label="Filtruj realizacje" data-filters>
@@ -28,7 +29,14 @@ const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? i
     <ul class="grid" data-projects>
       {projects.map((p) => (
         <li class="card" data-cat={p.category}>
-          <BeforeAfter name={p.slug} altBefore={p.altBefore} altAfter={p.altAfter} title={p.title} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
+          {p.beforeAfter ? (
+            <BeforeAfter name={p.slug} altBefore={p.altBefore} altAfter={p.altAfter} title={p.title} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
+          ) : (
+            <div class="card-photo">
+              <Photo name={`${p.slug}-po`} alt={p.altAfter} label="Po" ratio={[4, 3]} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
+              <span class="card-tag" aria-hidden="true">Po</span>
+            </div>
+          )}
           <div class="card-body">
             <p class="card-cat">{catLabel(p.category)} · {p.place}</p>
             <h3 class="card-title">{p.title}</h3>
@@ -69,6 +77,12 @@ const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? i
   @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .card { display: flex; flex-direction: column; background: var(--c-concrete-900); border-bottom: 4px solid var(--c-signal); animation: cardIn 0.35s var(--ease); }
   .card[hidden] { display: none; }
+  .card-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+  .card-photo :global(.photo), .card-photo :global(.ph) { width: 100%; height: 100%; }
+  .card-photo :global(.ph) { align-items: end; justify-items: end; padding: 52px 12px 12px; }
+  .card-photo :global(.ph-inner) { max-width: 60%; padding: var(--s-2) var(--s-3); font-size: 0.75rem; }
+  .card-photo :global(.ph-inner > span:not(.ph-file)) { display: none; }
+  .card-tag { position: absolute; top: 12px; right: 12px; background: var(--c-signal); color: var(--c-graphite); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.3rem 0.6rem; }
   @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
   .card-body { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); flex: 1; }
   .card-cat { margin: 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-signal); }

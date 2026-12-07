@@ -1,0 +1,94 @@
+---
+// Rzut pomieszczeń rysowany kodem (SVG) z danych w metrach – zamiast zdjęć.
+// rooms: prostokąty {name, x, y, w, h} w metrach; items: elementy wyposażenia (linia przerywana).
+export interface Room { name: string; x: number; y: number; w: number; h: number }
+export interface Item { name: string; x: number; y: number; w: number; h: number }
+interface Props {
+  rooms: Room[];
+  items?: Item[];
+  title: string;
+  scale?: number;
+  class?: string;
+}
+const { rooms, items = [], title, scale: s = 60, class: cls = '' } = Astro.props;
+
+const W = Math.max(...rooms.map((r) => r.x + r.w));
+const H = Math.max(...rooms.map((r) => r.y + r.h));
+const m = { l: 70, t: 70, r: 24, b: 24 };
+const vw = W * s + m.l + m.r;
+const vh = H * s + m.t + m.b;
+const X = (v: number) => m.l + v * s;
+const Y = (v: number) => m.t + v * s;
+const f2 = (n: number) => n.toFixed(2).replace('.', ',');
+const area = (r: Room) => (r.w * r.h).toFixed(1).replace('.', ',');
+
+// podział wymiarów górnej krawędzi (ściany pokoi stykających się z górą)
+const xs = [...new Set(rooms.filter((r) => r.y === 0).flatMap((r) => [r.x, r.x + r.w]))].sort((a, b) => a - b);
+const segs = xs.slice(1).map((x, i) => ({ a: xs[i], b: x }));
+const small = (r: Room) => r.w * s < 150 || r.h * s < 110;
+---
+<svg class:list={['plan', cls]} viewBox={`0 0 ${vw} ${vh}`} role="img" aria-labelledby={`plan-${title.length}-${W}`}>
+  <title id={`plan-${title.length}-${W}`}>{title}: {rooms.map((r) => `${r.name} ${area(r)} m²`).join(', ')}</title>
+
+  <!-- wymiar całkowity: góra -->
+  <g class="plan-dim">
+    <line x1={X(0)} y1={22} x2={X(W)} y2={22} />
+    <line x1={X(0)} y1={14} x2={X(0)} y2={30} />
+    <line x1={X(W)} y1={14} x2={X(W)} y2={30} />
+    <text x={(X(0) + X(W)) / 2} y={16} text-anchor="middle">{f2(W)} m</text>
+    {segs.length > 1 && segs.map((g) => (
+      <g>
+        <line x1={X(g.a)} y1={48} x2={X(g.b)} y2={48} class="plan-dim-sub" />
+        <line x1={X(g.a)} y1={42} x2={X(g.a)} y2={54} class="plan-dim-sub" />
+        <line x1={X(g.b)} y1={42} x2={X(g.b)} y2={54} class="plan-dim-sub" />
+        <text x={(X(g.a) + X(g.b)) / 2} y={42} text-anchor="middle" class="plan-dim-subtext">{f2(g.b - g.a)}</text>
+      </g>
+    ))}
+    <!-- wymiar całkowity: lewo -->
+    <line x1={22} y1={Y(0)} x2={22} y2={Y(H)} />
+    <line x1={14} y1={Y(0)} x2={30} y2={Y(0)} />
+    <line x1={14} y1={Y(H)} x2={30} y2={Y(H)} />
+    <text x={16} y={(Y(0) + Y(H)) / 2} text-anchor="middle" transform={`rotate(-90 16 ${(Y(0) + Y(H)) / 2})`}>{f2(H)} m</text>
+  </g>
+
+  <!-- pomieszczenia -->
+  {rooms.map((r, i) => (
+    <g class="plan-room" style={`--i:${i}`}>
+      <rect x={X(r.x)} y={Y(r.y)} width={r.w * s} height={r.h * s} />
+      <text class="plan-name" x={X(r.x + r.w / 2)} y={Y(r.y + r.h / 2) - (small(r) ? 4 : 8)} text-anchor="middle">{r.name}</text>
+      <text class:list={['plan-area', { 'plan-area--sm': small(r) }]} x={X(r.x + r.w / 2)} y={Y(r.y + r.h / 2) + (small(r) ? 16 : 26)} text-anchor="middle">{area(r)} m²</text>
+    </g>
+  ))}
+
+  <!-- wyposażenie -->
+  {items.map((it) => (
+    <g class="plan-item">
+      <rect x={X(it.x)} y={Y(it.y)} width={it.w * s} height={it.h * s} />
+      <line x1={X(it.x)} y1={Y(it.y)} x2={X(it.x + it.w)} y2={Y(it.y + it.h)} />
+      {it.w * s < 80 ? (
+        <text x={X(it.x + it.w / 2) + 4} y={Y(it.y + it.h / 2)} text-anchor="middle" transform={`rotate(-90 ${X(it.x + it.w / 2) + 4} ${Y(it.y + it.h / 2)})`}>{it.name}</text>
+      ) : (
+        <text x={X(it.x + it.w / 2)} y={Y(it.y + it.h) + 16} text-anchor="middle">{it.name}</text>
+      )}
+    </g>
+  ))}
+
+  <!-- ściany zewnętrzne -->
+  <rect class="plan-outer" x={X(0)} y={Y(0)} width={W * s} height={H * s} />
+</svg>
+
+<style>
+  .plan { width: 100%; height: auto; overflow: visible; font-family: var(--f-body); }
+  .plan-dim line { stroke: var(--c-signal); stroke-width: 2; }
+  .plan-dim text { fill: var(--c-signal); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+  .plan-dim .plan-dim-sub { stroke: var(--c-concrete-500); stroke-width: 1.5; }
+  .plan-dim .plan-dim-subtext { fill: var(--c-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+  .plan-room rect { fill: rgba(243, 241, 236, 0.03); stroke: var(--c-paper); stroke-width: 3; }
+  .plan-name { fill: var(--c-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .plan-area { fill: var(--c-paper); font-family: var(--f-display); font-size: 26px; }
+  .plan-area--sm { font-size: 18px; }
+  .plan-item rect, .plan-item line { fill: none; stroke: var(--c-signal); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .plan-item text { paint-order: stroke; stroke: var(--c-graphite); stroke-width: 4px; fill: var(--c-signal); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .plan-outer { fill: none; stroke: var(--c-paper); stroke-width: 9; }
+  .plan-room:hover rect { fill: rgba(255, 199, 0, 0.14); }
+</style>
