@@ -1,0 +1,78 @@
+---
+import { area, site } from '../data/site';
+// Punkty miejscowości na okręgach (kąty dobrane ręcznie, czysto poglądowo)
+const radii = [70, 130, 190];
+const angles = [[200, 300, 40, 120], [250, 340, 70, 160], [215, 290, 20, 140]];
+const dots = area.flatMap((ring, ri) =>
+  ring.places.map((p, pi) => {
+    if (ri === 0 && pi === 0) return null; // „Miasto” = środek
+    const a = (angles[ri][pi] * Math.PI) / 180;
+    return { name: p, x: 210 + radii[ri] * Math.cos(a), y: 210 + radii[ri] * Math.sin(a) };
+  }).filter(Boolean),
+) as { name: string; x: number; y: number }[];
+---
+<section id="obszar" class="section bg-light on-light" aria-labelledby="area-title">
+  <div class="wrap area-grid">
+    <div>
+      <p class="eyebrow">Obszar działania</p>
+      <h2 id="area-title">{site.city}<br /><span class="hl">+{site.radiusKm} km</span></h2>
+      <p class="area-lead">Dojeżdżamy na oględziny bez opłat w promieniu {site.radiusKm} km. Dalej – zapytaj, przy większych budowach jedziemy dalej.</p>
+
+      <div class="rings">
+        {area.map((r) => (
+          <div class="ring">
+            <h3 class="ring-title">{r.ring}</h3>
+            <ul>
+              {r.places.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="area-note">Miejscowości przykładowe.</p>
+    </div>
+
+    <figure class="area-map">
+      <svg viewBox="0 0 420 440" role="img" aria-labelledby="area-svg-title">
+        <title id="area-svg-title">Schemat zasięgu: {site.city} w środku i trzy strefy – do 15, 30 i 50 km</title>
+        <defs>
+          <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="10" height="10" fill="#ffc700" />
+            <rect width="5" height="10" fill="#141619" opacity="0.08" />
+          </pattern>
+        </defs>
+        <circle cx="210" cy="210" r="190" fill="rgba(20,22,25,0.04)" stroke="#141619" stroke-width="3" />
+        <circle cx="210" cy="210" r="130" fill="rgba(20,22,25,0.05)" stroke="#141619" stroke-width="2" stroke-dasharray="10 7" />
+        <circle cx="210" cy="210" r="70" fill="url(#hatch)" stroke="#141619" stroke-width="2" />
+        <path d="M210 10v400M10 210h400" stroke="#141619" stroke-width="1" stroke-dasharray="2 6" opacity="0.5" />
+        {dots.map((d) => <rect x={d.x - 5} y={d.y - 5} width="10" height="10" fill="#141619" />)}
+        <g>
+          <rect x="196" y="196" width="28" height="28" fill="#141619" />
+          <path d="M210 202v6M205 208h10v4l-5 9-5-9z" fill="#ffc700" stroke="#ffc700" stroke-width="1" />
+        </g>
+        <!-- linia wymiarowa promienia -->
+        <g stroke="#141619" stroke-width="2" fill="#141619">
+          <path d="M210 425h190" />
+          <path d="M210 418v14M400 418v14" />
+          <path d="M218 421l-8 4 8 4zM392 421l8 4-8 4z" />
+        </g>
+        <text x="305" y="418" text-anchor="middle" font-family="Barlow, sans-serif" font-weight="700" font-size="14" fill="#141619" letter-spacing="1.5">{site.radiusKm} KM</text>
+        <text x="274" y="228" text-anchor="end" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#141619">15 km</text>
+        <text x="334" y="228" text-anchor="end" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#141619">30 km</text>
+        <text x="394" y="228" text-anchor="end" font-family="Barlow, sans-serif" font-weight="700" font-size="12" fill="#141619">50 km</text>
+        <text x="210" y="252" text-anchor="middle" font-family="Anton, sans-serif" font-size="18" fill="#141619" letter-spacing="1">{site.city.toUpperCase()}</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .area-grid { display: grid; gap: var(--s-7); align-items: center; }
+  @media (min-width: 960px) { .area-grid { grid-template-columns: 1fr 1fr; } }
+  .area-lead { margin: var(--s-6) 0 var(--s-6); font-size: 1.125rem; color: var(--c-ink-soft); font-weight: 500; max-width: 46ch; }
+  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4); border-top: 4px solid var(--c-graphite); padding-top: var(--s-4); }
+  .ring-title { font-size: 1.35rem; margin-bottom: var(--s-3); }
+  .ring ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); font-weight: 600; }
+  .ring li::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--c-graphite); margin-right: 0.5rem; vertical-align: 0.15em; }
+  .area-note { font-size: 0.875rem; color: var(--c-ink-soft); margin-top: var(--s-4); }
+  .area-map { margin: 0; max-width: 520px; justify-self: center; width: 100%; }
+</style>

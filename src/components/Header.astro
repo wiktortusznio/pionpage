@@ -1,0 +1,127 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+const nav = [
+  { href: '/#uslugi', label: 'Usługi' },
+  { href: '/#kalkulator', label: 'Kalkulator' },
+  { href: '/#realizacje', label: 'Realizacje' },
+  { href: '/#jak-pracujemy', label: 'Jak pracujemy' },
+  { href: '/#faq', label: 'FAQ' },
+  { href: '/#kontakt', label: 'Kontakt' },
+];
+---
+<header class="header" data-header>
+  <div class="wrap header-in">
+    <a href={url('/')} class="header-logo" aria-label={`${site.name} – strona główna`}><Logo /></a>
+
+    <nav class="nav" id="menu" aria-label="Główne menu" data-menu>
+      <ul>
+        {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+      </ul>
+      <a class="btn nav-cta" href={url('/#wycena')}>Bezpłatna wycena</a>
+    </nav>
+
+    <a class="header-phone" href={`tel:${site.phoneHref}`}>
+      <Icon name="phone" />
+      <span><small>Zadzwoń</small>{site.phone}</span>
+    </a>
+    <a class="btn header-cta" href={url('/#wycena')}>Wycena</a>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+      <span class="sr-only">Menu</span>
+      <span class="menu-ico menu-ico--open"><Icon name="menu" /></span>
+      <span class="menu-ico menu-ico--close"><Icon name="close" /></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const set = (open: boolean) => {
+    btn?.setAttribute('aria-expanded', String(open));
+    menu?.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+  };
+  btn?.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 20);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(20, 22, 25, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .header.scrolled { border-bottom-color: var(--c-line); }
+  .header-in { display: flex; align-items: center; gap: var(--s-4); min-height: 72px; }
+  .header-logo { text-decoration: none; margin-right: auto; }
+  .header-phone, .header-cta { display: none; }
+
+  .menu-btn {
+    width: 48px; height: 48px; display: grid; place-items: center;
+    background: transparent; border: 2px solid var(--c-line); cursor: pointer; padding: 0;
+  }
+  .menu-btn :global(svg) { width: 24px; height: 24px; }
+  .menu-ico--close { display: none; }
+  .menu-btn[aria-expanded='true'] .menu-ico--open { display: none; }
+  .menu-btn[aria-expanded='true'] .menu-ico--close { display: block; }
+
+  .nav {
+    position: fixed; inset: 72px 0 0; z-index: 49;
+    background: var(--c-graphite);
+    padding: var(--s-6) var(--gutter);
+    display: none; flex-direction: column; gap: var(--s-6);
+    overflow-y: auto;
+  }
+  .nav.open { display: flex; }
+  .nav ul { list-style: none; margin: 0; padding: 0; }
+  .nav li { border-bottom: 1px solid var(--c-line); }
+  .nav ul a {
+    display: block; padding: 0.9rem 0; text-decoration: none;
+    font-family: var(--f-display); font-size: 2rem; text-transform: uppercase; line-height: 1.1;
+  }
+  .nav ul a:hover { color: var(--c-signal); }
+
+  @media (min-width: 640px) {
+    .header-phone {
+      display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none;
+      font-weight: 700; font-size: 1.125rem; line-height: 1.1; white-space: nowrap;
+    }
+    .header-phone :global(svg) { width: 22px; height: 22px; color: var(--c-signal); }
+    .header-phone small { display: block; font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-muted); }
+    .header-phone:hover { color: var(--c-signal); }
+  }
+
+  @media (min-width: 1180px) {
+    .menu-btn, .nav-cta { display: none; }
+    .nav {
+      position: static; display: flex; flex-direction: row; padding: 0; background: none; overflow: visible;
+    }
+    .nav ul { display: flex; gap: var(--s-1); }
+    .nav li { border: 0; }
+    .nav ul a {
+      font-family: var(--f-body); font-size: 0.875rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 0.5rem 0.65rem; position: relative;
+    }
+    .nav ul a::after {
+      content: ''; position: absolute; left: 0.65rem; right: 0.65rem; bottom: 0.2rem; height: 3px;
+      background: var(--c-signal); transform: scaleX(0); transform-origin: left; transition: transform 0.2s var(--ease);
+    }
+    .nav ul a:hover { color: var(--c-paper); }
+    .nav ul a:hover::after { transform: scaleX(1); }
+    .header-cta { display: inline-flex; min-height: 48px; padding: 0.6rem 1.2rem; }
+    .header-logo { margin-right: var(--s-4); }
+    .nav { margin-right: auto; }
+  }
+</style>

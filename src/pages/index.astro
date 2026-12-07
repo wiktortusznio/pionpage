@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import WhyUs from '../components/WhyUs.astro';
+import Calculator from '../components/Calculator.astro';
+import Projects from '../components/Projects.astro';
+import Process from '../components/Process.astro';
+import Reviews from '../components/Reviews.astro';
+import ServiceArea from '../components/ServiceArea.astro';
+import Faq from '../components/Faq.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { site } from '../data/site';
+---
+<Base
+  title={`Remonty mieszkań i łazienki pod klucz – ${site.city} | ${site.shortName}`}
+  description={`Remonty mieszkań, łazienki pod klucz, wykończenia, budowa domów i elewacje. ${site.city} i okolice do ${site.radiusKm} km. Stała cena w umowie, terminy na piśmie, gwarancja. Bezpłatna wycena.`}
+>
+  <Hero />
+  <Services />
+  <WhyUs />
+  <Calculator />
+  <Projects />
+  <Process />
+  <Reviews />
+  <ServiceArea />
+  <Faq />
+  <QuoteForm />
+</Base>

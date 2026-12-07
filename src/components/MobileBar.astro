@@ -1,0 +1,30 @@
+---
+// Stały pasek na dole ekranu telefonu: Zadzwoń + Wycena
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<div class="mbar on-signal" role="region" aria-label="Szybki kontakt">
+  <a class="mbar-call" href={`tel:${site.phoneHref}`}><Icon name="phone" /> Zadzwoń</a>
+  <a class="mbar-quote" href={url('/#wycena')}><Icon name="calc" /> Wycena</a>
+</div>
+
+<style>
+  .mbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-top: 3px solid var(--c-graphite);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--c-graphite);
+  }
+  .mbar a {
+    display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+    min-height: 64px; text-decoration: none;
+    font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .mbar :global(svg) { width: 22px; height: 22px; }
+  .mbar-call { background: var(--c-paper); color: var(--c-graphite); }
+  .mbar-quote { background: var(--c-signal); color: var(--c-graphite); }
+  .mbar a:focus-visible { outline-offset: -5px; }
+  @media (min-width: 900px) { .mbar { display: none; } }
+</style>

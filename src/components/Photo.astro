@@ -1,0 +1,47 @@
+---
+// Zdjęcie z public/zdjecia/NAZWA-800.webp / NAZWA-1600.webp.
+// Jeśli pliku nie ma – zaślepka z opisem (pojawi się zdjęcie po wgraniu pliku, bez zmian w kodzie).
+import { photoSizes } from '../lib/photos';
+import { url } from '../lib/url';
+
+interface Props {
+  name: string;
+  alt: string;
+  ratio: [number, number];
+  label: string;
+  eager?: boolean;
+  sizes?: string;
+  class?: string;
+  alt2?: boolean;
+}
+const { name, alt, ratio, label, eager = false, sizes = '(min-width: 1024px) 50vw, 100vw', class: cls = '', alt2 = false } = Astro.props;
+const found = photoSizes(name);
+const [rw, rh] = ratio;
+const largest = found[found.length - 1];
+const w = largest ?? 1600;
+const h = Math.round((w * rh) / rw);
+---
+{found.length > 0 ? (
+  <img
+    class={`photo ${cls}`}
+    src={url(`zdjecia/${name}-${found[0]}.webp`)}
+    srcset={found.map((s) => `${url(`zdjecia/${name}-${s}.webp`)} ${s}w`).join(', ')}
+    sizes={sizes}
+    width={w}
+    height={h}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={eager ? 'high' : undefined}
+    style={`aspect-ratio:${rw}/${rh}`}
+    draggable="false"
+  />
+) : (
+  <div class:list={['ph', cls, { 'ph--alt': alt2 }]} style={`aspect-ratio:${rw}/${rh}`} role="img" aria-label={`Miejsce na zdjęcie: ${alt}`}>
+    <div class="ph-inner">
+      <strong>{label}</strong>
+      <span>{alt}</span>
+      <span class="ph-file">zdjecia/{name}.jpg · {rw}:{rh}</span>
+    </div>
+  </div>
+)}

@@ -1,0 +1,124 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import Dimension from './Dimension.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+---
+<section class="hero bg-concrete" aria-labelledby="hero-title">
+  <div class="hero-grid-bg blueprint" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">{site.city} i okolice do {site.radiusKm} km</p>
+      <h1 id="hero-title" class="hero-title">
+        <span class="line">Remonty</span>
+        <span class="line"><span class="hl">bez nerwów.</span></span>
+        <span class="line">Terminy</span>
+        <span class="line signal">bez wymówek.</span>
+      </h1>
+      <p class="hero-lead">
+        Mieszkania, łazienki i domy pod klucz. Stała cena w umowie, harmonogram z datami,
+        gwarancja {site.warrantyYears} lat na piśmie.
+      </p>
+      <div class="hero-cta">
+        <a class="btn" href={url('/#wycena')}><Icon name="calc" /> Bezpłatna wycena</a>
+        <a class="btn btn--ghost" href={url('/#realizacje')}>Zobacz realizacje <Icon name="arrow" /></a>
+      </div>
+      <p class="hero-phone">
+        Wolisz zadzwonić? <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        <span class="hero-hours">pn–pt {site.hours[0].opens}–{site.hours[0].closes}</span>
+      </p>
+    </div>
+
+    <div class="hero-media">
+      <Dimension label="Wszystko w pionie" class="hero-dim" />
+      <div class="marks hero-photo">
+        <Photo
+          name="hero"
+          alt="Ekipa remontowa przy pracy w jasnym mieszkaniu: wyrównywanie ściany z poziomicą"
+          label="Zdjęcie główne"
+          ratio={[4, 5]}
+          eager
+          sizes="(min-width: 960px) 40vw, 100vw"
+        />
+      </div>
+      <div class="hero-badge on-signal" aria-hidden="true">
+        <span class="display">{site.warrantyYears}</span>
+        <span>lat<br />gwarancji</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats on-signal">
+    <div class="wrap stats-in">
+      {site.stats.map((s) => (
+        <div class="stat">
+          <span class="stat-num display" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span>
+          <span class="stat-label">{s.label}</span>
+        </div>
+      ))}
+      <p class="stats-note">Liczby przykładowe (demo)</p>
+    </div>
+  </div>
+  <div class="hazard" aria-hidden="true"></div>
+</section>
+
+<style>
+  .hero { position: relative; overflow: hidden; }
+  .hero-grid-bg {
+    position: absolute; inset: 0; opacity: 0.5;
+    mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  }
+  .hero-in {
+    position: relative;
+    display: grid; gap: var(--s-7);
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 5rem);
+  }
+  .hero-title {
+    font-size: clamp(3.2rem, 13.6vw, 7.2rem);
+    line-height: 0.98;
+    margin-bottom: var(--s-5);
+  }
+  .hero-title .line { display: block; white-space: nowrap; }
+  .hero-title .hl { padding: 0 0.08em; }
+  .hero-lead { font-size: clamp(1.125rem, 2vw, 1.3rem); max-width: 40ch; color: #d7d8d6; font-weight: 500; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-top: var(--s-6); }
+  .hero-cta .btn { flex: 1 1 240px; }
+  .hero-phone { margin-top: var(--s-5); color: var(--c-muted); }
+  .hero-phone a { color: var(--c-paper); font-weight: 700; font-size: 1.25rem; text-decoration-color: var(--c-signal); text-decoration-thickness: 3px; text-underline-offset: 4px; margin-left: 0.25rem; }
+  .hero-hours { display: block; font-size: 0.875rem; }
+
+  .hero-media { position: relative; align-self: center; }
+  .hero-dim { margin-bottom: var(--s-5); }
+  .hero-photo :global(.photo), .hero-photo :global(.ph) { max-height: min(70vh, 440px); }
+  @media (min-width: 960px) { .hero-photo :global(.photo), .hero-photo :global(.ph) { max-height: 70vh; } }
+  .hero-badge {
+    position: absolute; right: -6px; bottom: -22px; z-index: 3;
+    display: flex; align-items: center; gap: var(--s-3);
+    background: var(--c-signal); color: var(--c-graphite);
+    padding: var(--s-3) var(--s-4);
+    box-shadow: var(--shadow-block);
+    font-weight: 700; text-transform: uppercase; font-size: 0.8125rem; letter-spacing: 0.1em; line-height: 1.1;
+  }
+  .hero-badge .display { font-size: 3.2rem; line-height: 1; }
+
+  .stats { background: var(--c-signal); color: var(--c-graphite); position: relative; }
+  .stats-in { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: var(--s-5); position: relative; }
+  .stat { display: grid; gap: var(--s-1); padding-inline: var(--s-2); border-left: 3px solid var(--c-graphite); }
+  .stat:first-child { border-left: 0; padding-left: 0; }
+  .stat-num { font-size: clamp(2.4rem, 9vw, 5.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: clamp(0.75rem, 2.4vw, 1rem); line-height: 1.2; }
+  .stats-note { grid-column: 1 / -1; margin: var(--s-3) 0 0; font-size: 0.75rem; font-weight: 600; text-align: right; }
+
+  @media (min-width: 640px) {
+    .stat { padding-inline: var(--s-5); }
+    .hero-hours { display: inline; margin-left: var(--s-3); }
+  }
+  @media (min-width: 960px) {
+    .hero-in { grid-template-columns: 1.25fr 1fr; align-items: center; gap: var(--s-8); }
+    .hero-title { font-size: min(6.6rem, 7.3vw); }
+    .hero-cta .btn { flex: 0 0 auto; }
+    .hero-badge { right: -24px; }
+  }
+</style>

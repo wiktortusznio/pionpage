@@ -1,0 +1,52 @@
+---
+import Level from './Level.astro';
+import { reasons } from '../data/site';
+---
+<section id="dlaczego-my" class="section bg-light on-light" aria-labelledby="why-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Dlaczego my</p>
+        <h2 id="why-title">Czego boisz się<br />przy remoncie?<br /><span class="hl">Mamy na to papier.</span></h2>
+      </div>
+      <div class="why-side">
+        <Level class="why-level" />
+        <p>Przeciągnięte terminy, dopłaty „bo wyszło więcej”, ekipa, która znika, bałagan na klatce. Każdy z tych problemów zamykamy konkretem w umowie.</p>
+      </div>
+    </div>
+
+    <ol class="why-list">
+      {reasons.map((r, i) => (
+        <li class="why-item reveal reveal--left" style={`--d:${i * 70}ms`}>
+          <span class="why-no display" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="why-title">{r.title}</h3>
+          <p class="why-text">{r.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .why-side { display: grid; gap: var(--s-5); }
+  .why-level { max-width: 320px; }
+  .why-list { list-style: none; margin: 0; padding: 0; border-top: 4px solid var(--c-graphite); }
+  .why-item {
+    display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-5); row-gap: var(--s-2);
+    padding-block: var(--s-5);
+    border-bottom: 2px solid var(--c-line-dark);
+    transition-delay: var(--d, 0ms);
+  }
+  .why-no {
+    grid-row: span 2; font-size: 2.2rem; line-height: 1;
+    background: var(--c-graphite); color: var(--c-signal);
+    width: 3.6rem; height: 3.6rem; display: grid; place-items: center;
+  }
+  .why-title { font-size: clamp(1.6rem, 3.4vw, 2.4rem); align-self: center; }
+  .why-text { color: var(--c-ink-soft); font-size: 1.0625rem; max-width: 56ch; font-weight: 500; }
+  @media (min-width: 900px) {
+    .why-item { grid-template-columns: 5rem 1fr 1fr; align-items: center; padding-block: var(--s-6); }
+    .why-no { grid-row: auto; }
+    .why-item:hover .why-no { background: var(--c-signal); color: var(--c-graphite); }
+  }
+</style>
