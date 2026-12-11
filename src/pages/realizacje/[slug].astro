@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BeforeAfter from '../../components/BeforeAfter.astro';
-import Photo from '../../components/Photo.astro';
+import FloorPlan from '../../components/FloorPlan.astro';
 import Icon from '../../components/Icon.astro';
 import Dimension from '../../components/Dimension.astro';
 import { projectsWithPage, categories, type Project } from '../../data/realizacje';
@@ -66,15 +66,21 @@ const others = projectsWithPage.filter((o) => o.slug !== p.slug);
     </div>
   </section>
 
-  <section class="section bg-graphite" aria-labelledby="gal-title">
-    <div class="wrap">
-      <h2 id="gal-title" class="pj-h2">Galeria</h2>
-      <ul class="gallery">
-        {p.gallery!.map((g, i) => (
-          <li><Photo name={`${p.slug}-galeria-${i + 1}`} alt={g} label={`Galeria ${i + 1}`} ratio={[4, 3]} sizes="(min-width: 900px) 33vw, 100vw" /></li>
-        ))}
-      </ul>
-      <p class="pj-note">Realizacja i zdjęcia przykładowe (projekt koncepcyjny – marka fikcyjna).</p>
+  <section class="section bg-graphite" aria-labelledby="plan-title">
+    <div class="wrap plan-grid">
+      <div>
+        <p class="eyebrow">Schemat</p>
+        <h2 id="plan-title" class="pj-h2">{p.plan!.title}</h2>
+        <ul class="rooms">
+          {p.plan!.rooms.map((r) => (
+            <li><span>{r.name}</span><span class="display">{(r.w * r.h).toFixed(1).replace('.', ',')} m²</span></li>
+          ))}
+        </ul>
+        <p class="pj-note">Rzut poglądowy, wymiary w metrach. Realizacja przykładowa (projekt koncepcyjny – marka fikcyjna).</p>
+      </div>
+      <div class="marks plan-frame blueprint">
+        <FloorPlan rooms={p.plan!.rooms} items={p.plan!.items} title={p.plan!.title} scale={p.plan!.rooms.length === 1 ? 120 : 60} class={p.plan!.rooms.length === 1 ? 'plan--narrow' : ''} />
+      </div>
     </div>
   </section>
 
@@ -129,8 +135,15 @@ const others = projectsWithPage.filter((o) => o.slug !== p.slug);
   .cs-item--solution { border-top-color: var(--c-signal-dark); }
   .cs-text { font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.5; font-weight: 500; }
 
-  .gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
-  @media (min-width: 900px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+  .plan-grid { display: grid; gap: var(--s-7); align-items: center; }
+  @media (min-width: 1000px) { .plan-grid { grid-template-columns: 1fr 1.4fr; } }
+  @media (max-width: 999px) { .plan-frame { order: -1; } }
+  .plan-frame { padding: 20px 24px 20px 12px; background-color: var(--c-concrete-900); border: 1px solid var(--c-line); }
+  .plan-frame :global(.plan) { max-height: 70vh; }
+  .plan-frame :global(.plan--narrow) { max-width: 380px; margin-inline: auto; }
+  .rooms { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--c-signal); }
+  .rooms li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); font-weight: 600; }
+  .rooms .display { font-size: 1.5rem; color: var(--c-signal); }
   .pj-note { margin-top: var(--s-5); font-size: 0.875rem; color: var(--c-muted); }
 
   .pj-cta { background: var(--c-signal); color: var(--c-graphite); padding-block: var(--s-8); }

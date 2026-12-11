@@ -1,9 +1,12 @@
 ---
-import Photo from './Photo.astro';
+import FloorPlan from './FloorPlan.astro';
+import { projects } from '../data/realizacje';
 import Icon from './Icon.astro';
 import Dimension from './Dimension.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
+// Rysunek w hero = rzut z realizacji „Remont mieszkania 54 m²” (bez zdjęcia do generowania)
+const heroProject = projects.find((p) => p.slug === 'remont-mieszkania-54m2')!;
 ---
 <section class="hero bg-concrete" aria-labelledby="hero-title">
   <div class="hero-grid-bg blueprint" aria-hidden="true"></div>
@@ -32,15 +35,17 @@ import { url } from '../lib/url';
 
     <div class="hero-media">
       <Dimension label="Wszystko w pionie" class="hero-dim" />
-      <div class="marks hero-photo">
-        <Photo
-          name="hero"
-          alt="Ekipa remontowa przy pracy w jasnym mieszkaniu: wyrównywanie ściany z poziomicą"
-          label="Zdjęcie główne"
-          ratio={[4, 5]}
-          eager
-          sizes="(min-width: 960px) 40vw, 100vw"
-        />
+      <div class="marks hero-drawing blueprint">
+        <FloorPlan rooms={heroProject.plan!.rooms} title={`Przykładowy rzut: ${heroProject.plan!.title}`} />
+        <svg class="bob" viewBox="0 0 40 240" aria-hidden="true">
+          <line x1="20" y1="0" x2="20" y2="196" stroke="var(--c-signal)" stroke-width="2" />
+          <path d="M12 196h16v9l-8 31-8-31z" fill="var(--c-signal)" />
+        </svg>
+        <dl class="titleblock">
+          <div><dt>Rys.</dt><dd>01</dd></div>
+          <div><dt>Obiekt</dt><dd>Mieszkanie 54 m²</dd></div>
+          <div><dt>Skala</dt><dd>1:50</dd></div>
+        </dl>
       </div>
       <div class="hero-badge on-signal" aria-hidden="true">
         <span class="display">{site.warrantyYears}</span>
@@ -91,11 +96,37 @@ import { url } from '../lib/url';
 
   .hero-media { position: relative; align-self: center; }
   .hero-dim { margin-bottom: var(--s-5); }
-  .hero-photo :global(.photo), .hero-photo :global(.ph) { max-height: min(70vh, 440px); }
-  @media (min-width: 960px) { .hero-photo :global(.photo), .hero-photo :global(.ph) { max-height: 70vh; } }
+  .hero-drawing {
+    position: relative; padding: 22px 22px 84px 14px;
+    background-color: rgba(20, 22, 25, 0.72);
+    border: 1px solid var(--c-line);
+  }
+  .bob {
+    position: absolute; top: 0; left: calc(14px + (100% - 36px) * 0.5836 - 16px); width: 32px; height: 52%;
+    transform-origin: 50% 0;
+    animation: swing 3.2s cubic-bezier(0.37, 0, 0.3, 1) 0.4s both;
+  }
+  @keyframes swing {
+    0% { transform: rotate(18deg); }
+    22% { transform: rotate(-11deg); }
+    44% { transform: rotate(6deg); }
+    64% { transform: rotate(-3deg); }
+    82% { transform: rotate(1deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .titleblock {
+    position: absolute; right: 0; bottom: 0; margin: 0;
+    display: grid; grid-template-columns: auto 1fr auto;
+    border-top: 2px solid var(--c-paper); border-left: 2px solid var(--c-paper);
+    background: var(--c-graphite); font-size: 0.75rem; line-height: 1.2;
+  }
+  .titleblock div { padding: 0.45rem 0.7rem; border-right: 1px solid var(--c-line); }
+  .titleblock dt { color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.625rem; font-weight: 700; }
+  .titleblock dd { margin: 0; font-weight: 700; white-space: nowrap; }
   .hero-badge {
+    display: none;
     position: absolute; right: -6px; bottom: -22px; z-index: 3;
-    display: flex; align-items: center; gap: var(--s-3);
+    align-items: center; gap: var(--s-3);
     background: var(--c-signal); color: var(--c-graphite);
     padding: var(--s-3) var(--s-4);
     box-shadow: var(--shadow-block);
@@ -119,6 +150,6 @@ import { url } from '../lib/url';
     .hero-in { grid-template-columns: 1.25fr 1fr; align-items: center; gap: var(--s-8); }
     .hero-title { font-size: min(6.6rem, 7.3vw); }
     .hero-cta .btn { flex: 0 0 auto; }
-    .hero-badge { right: -24px; }
+    .hero-badge { display: flex; right: auto; left: -24px; bottom: -22px; }
   }
 </style>
